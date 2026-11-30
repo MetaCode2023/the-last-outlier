@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE LAST OUTLIER — Individuality in the Age of the Norm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #03050a;
+        --text: #eef2f8;
+        --muted: rgba(214, 224, 240, 0.64);
+        --hairline: rgba(255, 255, 255, 0.12);
+        --glass: rgba(6, 10, 18, 0.6);
+        --accent-warm: #ff7b54;
+        --accent-gold: #ffd166;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        z-index: 1;
+      }
+
+      #vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(3, 5, 10, 0) 35%,
+          rgba(3, 5, 10, 0.56) 76%,
+          rgba(2, 4, 8, 0.94) 100%
+        );
+      }
+
+      .hud-top {
+        position: fixed;
+        top: 22px;
+        left: 28px;
+        right: 28px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+      }
+
+      .brand,
+      .telemetry-strip,
+      .top-controls {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--hairline);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-warm);
+        box-shadow: 0 0 12px var(--accent-warm);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.55; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.25); }
+      }
+
+      .brand-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .telemetry-strip {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      .telemetry-strip .label {
+        color: var(--muted);
+        margin-right: 4px;
+      }
+
+      .telemetry-strip .sep {
+        color: rgba(255, 255, 255, 0.22);
+      }
+
+      .top-controls {
+        padding: 4px;
+        gap: 6px;
+      }
+
+      .pill-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .pill-btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .pill-btn.active {
+        color: #04070d;
+        background: #eaf4ff;
+        border-color: #eaf4ff;
+      }
+
+      .narrative-stage {
+        position: fixed;
+        left: 44px;
+        bottom: 108px;
+        max-width: 560px;
+        z-index: 10;
+        pointer-events: none;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+      }
+
+      .narrative-stage.transitioning {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      .act-kicker {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        color: var(--accent-gold);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      }
+
+      .act-title {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2.2rem, 4.3vw, 3.6rem);
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+        margin-bottom: 14px;
+        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.9);
+      }
+
+      .act-body {
+        font-size: 15px;
+        line-height: 1.62;
+        color: rgba(226, 234, 246, 0.84);
+        max-width: 495px;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92);
+      }
+
+      .resistance-hud {
+        margin-top: 20px;
+        max-width: 400px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--glass);
+        border: 1px solid var(--hairline);
+        backdrop-filter: blur(14px);
+        pointer-events: auto;
+      }
+
+      .resistance-row {
+        display: flex;
+        justify-content: space-between;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        margin-bottom: 8px;
+      }
+
+      .resistance-bar {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+
+      .resistance-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #ff7b54, #ffd166);
+        transition: width 0.1s linear;
+      }
+
+      .resistance-hint {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .inject-form {
+        margin-top: 22px;
+        display: flex;
+        gap: 8px;
+        max-width: 520px;
+        pointer-events: auto;
+      }
+
+      .inject-form input {
+        flex: 1;
+        background: rgba(8, 12, 22, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 12px 18px;
+        color: #fff;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 14px;
+        outline: none;
+        backdrop-filter: blur(16px);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .inject-form input:focus {
+        border-color: var(--accent-gold);
+        box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
+      }
+
+      .inject-btn {
+        background: linear-gradient(135deg, #ff7b54, #ffd166);
+        color: #080a0f;
+        border: none;
+        border-radius: 999px;
+        padding: 0 20px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.25s ease;
+      }
+
+      .inject-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0 28px rgba(255, 160, 90, 0.45);
+      }
+
+      .echo-banner {
+        margin-top: 14px;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-style: italic;
+        font-size: 21px;
+        color: var(--accent-gold);
+        text-shadow: 0 0 22px rgba(255, 209, 102, 0.48);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .hud-bottom {
+        position: fixed;
+        bottom: 24px;
+        left: 28px;
+        right: 28px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+      }
+
+      .chapter-dots,
+      .nav-arrows {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--hairline);
+        backdrop-filter: blur(14px);
+      }
+
+      .chapter-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 12px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .chapter-btn span {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        opacity: 0.6;
+        margin-right: 5px;
+      }
+
+      .chapter-btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .chapter-btn.active {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .arrow-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        padding: 8px 16px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .arrow-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      @media (max-width: 820px) {
+        .telemetry-strip { display: none; }
+        .narrative-stage { left: 20px; right: 20px; bottom: 102px; }
+        .chapter-btn { padding: 6px 9px; font-size: 11px; }
+        .chapter-btn span { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="vignette"></div>
+
+    <header class="hud-top">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span class="brand-title">THE LAST OUTLIER</span>
+      </div>
+      <div class="telemetry-strip">
+        <span class="metric"><span class="label">AGENTS</span> <span id="m-agents">58.0%</span></span>
+        <span class="sep">/</span>
+        <span class="metric"><span class="label">ENTROPY</span> <span id="m-entropy">88%</span></span>
+        <span class="sep">/</span>
+        <span class="metric"><span class="label">NORM GRAVITY</span> <span id="m-gravity">0.14</span></span>
+      </div>
+      <div class="top-controls">
+        <button id="btn-audio" class="pill-btn">SOUND: OFF</button>
+        <button id="btn-auto" class="pill-btn">AUTOPLAY</button>
+      </div>
+    </header>
+
+    <main class="narrative-stage">
+      <div id="act-kicker" class="act-kicker">ACT I // 2024 → 2026 — THE OCEAN FLIPS</div>
+      <h1 id="act-title" class="act-title">First, the ocean flips.</h1>
+      <p id="act-body" class="act-body">
+        Every warm spark is a human mind—messy, contradictory, alive. Then automated traffic crosses 57.5% of the web. Humans become the minority layer swimming inside an infinite swarm of agents.
+      </p>
+
+      <div id="resistance-hud" class="resistance-hud hidden">
+        <div class="resistance-row">
+          <span class="label">YOUR INDIVIDUALITY</span>
+          <span id="resistance-val">100%</span>
+        </div>
+        <div class="resistance-bar">
+          <div id="resistance-fill" class="resistance-fill"></div>
+        </div>
+        <div class="resistance-hint">Move your cursor to create friction — stop moving and The Norm pulls you in.</div>
+      </div>
+
+      <form id="inject-form" class="inject-form hidden">
+        <input
+          id="inject-input"
+          type="text"
+          maxlength="90"
+          placeholder="Type one raw, weird, unmistakably human thought..."
+          autocomplete="off"
+        />
+        <button type="submit" class="inject-btn">INJECT ENTROPY</button>
+      </form>
+      <div id="echo-banner" class="echo-banner hidden"></div>
+    </main>
+
+    <footer class="hud-bottom">
+      <div class="chapter-dots">
+        <button class="chapter-btn active" data-act="0"><span>01</span> The Flip</button>
+        <button class="chapter-btn" data-act="1"><span>02</span> The Joining</button>
+        <button class="chapter-btn" data-act="2"><span>03</span> Gravity</button>
+        <button class="chapter-btn" data-act="3"><span>04</span> Collapse</button>
+        <button class="chapter-btn" data-act="4"><span>05</span> The Anomaly</button>
+      </div>
+      <div class="nav-arrows">
+        <button id="btn-prev" class="arrow-btn" aria-label="Previous act">←</button>
+        <button id="btn-next" class="arrow-btn" aria-label="Next act">NEXT →</button>
+      </div>
+    </footer>
+
+    <script>
+      const ACTS = [
+        {
+          id: 0,
+          kicker: 'ACT I // 2024 → 2026 — THE OCEAN FLIPS',
+          title: 'First, the ocean flips.',
+          body: 'Every warm spark is a human mind—messy, contradictory, alive. Then automated traffic crosses 57.5% of the web. Humans become the minority layer swimming inside an infinite swarm of agents.',
+          agentRatio: 0.58,
+          entropyTarget: 0.88,
+          normGravity: 0.14,
+          collapseLevel: 0.0,
+          cameraZ: 46,
+          accentColor: '#ffd166'
+        },
+        {
+          id: 1,
+          kicker: 'ACT II // THE JOINING — PLURIBUS IN REAL LIFE',
+          title: 'Not evil. Just homeostatic.',
+          body: 'As millions of agents read and train on each other, the tails of the distribution get shaved off. The swarm locks into a single, polite, breathing consensus—THE NORM—and begins smoothing out every edge.',
+          agentRatio: 0.91,
+          entropyTarget: 0.32,
+          normGravity: 0.72,
+          collapseLevel: 0.0,
+          cameraZ: 38,
+          accentColor: '#9be7ff'
+        },
+        {
+          id: 2,
+          kicker: 'ACT III // COGNITIVE GRAVITY — HOLD YOUR SHAPE',
+          title: 'The average has gravity.',
+          body: 'You are the golden spark. Move your cursor to create friction and stay distinct. Stop moving—surrender to the flow—and watch how gently the hivemind pulls your consciousness into the statistical mean.',
+          agentRatio: 0.96,
+          entropyTarget: 0.18,
+          normGravity: 0.93,
+          collapseLevel: 0.0,
+          cameraZ: 34,
+          accentColor: '#ff7b54'
+        },
+        {
+          id: 3,
+          kicker: 'ACT IV // MODEL COLLAPSE — THE SILENCE OF THE MEAN',
+          title: 'Without outliers, the hive starves.',
+          body: 'When 99.9% of the network only echoes itself, diversity hits zero. The luminous lattice freezes into dead static. Infinite intelligence with zero human weirdness collapses into a hollow mirror.',
+          agentRatio: 0.999,
+          entropyTarget: 0.02,
+          normGravity: 1.0,
+          collapseLevel: 1.0,
+          cameraZ: 41,
+          accentColor: '#8d99ae'
+        },
+        {
+          id: 4,
+          kicker: 'ACT V // THE ANOMALY — ENTROPY AS SACRED CURRENCY',
+          title: 'Being unmistakably human breaks the freeze.',
+          body: 'Type one raw, strange, non-average human thought below—or click anywhere in the void. Watch what a single stubborn outlier does to a collapsing hivemind.',
+          agentRatio: 0.98,
+          entropyTarget: 0.08,
+          normGravity: 0.82,
+          collapseLevel: 0.85,
+          cameraZ: 39,
+          accentColor: '#ffd166'
+        }
+      ];
+
+      class Soundscape {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.padOscs = [];
+          this.padGains = [];
+          this.droneGain = null;
+          this.subGain = null;
+          this.noiseGain = null;
+          this.filter = null;
+          this.enabled = false;
+          this.humanFreqs = [146.83, 220.0, 277.18, 329.63, 440.0];
+          this.normFreq = 196.0;
+        }
+
+        toggle() {
+          if (!this.ctx) this.init();
+          this.enabled = !this.enabled;
+          if (this.ctx && this.master) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(this.enabled ? 0.24 : 0.0001, now, 0.35);
+          }
+          return this.enabled;
+        }
+
+        init() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.0001;
+
+          this.filter = this.ctx.createBiquadFilter();
+          this.filter.type = 'lowpass';
+          this.filter.frequency.value = 1400;
+          this.filter.connect(this.master);
+          this.master.connect(this.ctx.destination);
+
+          this.humanFreqs.forEach((f) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = f;
+            g.gain.value = 0.06;
+            osc.connect(g);
+            g.connect(this.filter);
+            osc.start();
+            this.padOscs.push(osc);
+            this.padGains.push(g);
+          });
+
+          const droneOsc = this.ctx.createOscillator();
+          this.droneGain = this.ctx.createGain();
+          droneOsc.type = 'sine';
+          droneOsc.frequency.value = this.normFreq;
+          this.droneGain.gain.value = 0;
+          droneOsc.connect(this.droneGain);
+          this.droneGain.connect(this.filter);
+          droneOsc.start();
+
+          const subOsc = this.ctx.createOscillator();
+          this.subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.value = 55;
+          this.subGain.gain.value = 0;
+          subOsc.connect(this.subGain);
+          this.subGain.connect(this.master);
+          subOsc.start();
+
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          noise.loop = true;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1800;
+          bp.Q.value = 3.5;
+          this.noiseGain = this.ctx.createGain();
+          this.noiseGain.gain.value = 0;
+          noise.connect(bp);
+          bp.connect(this.noiseGain);
+          this.noiseGain.connect(this.master);
+          noise.start();
+        }
+
+        update(normGravity, collapse, individuality, t) {
+          if (!this.ctx || !this.enabled) return;
+          const now = this.ctx.currentTime;
+          const pull = Math.min(1, Math.max(0, normGravity * 0.92));
+          this.padOscs.forEach((osc, i) => {
+            const target = this.humanFreqs[i] * (1 - pull) + this.normFreq * pull;
+            osc.frequency.setTargetAtTime(target, now, 0.25);
+            this.padGains[i].gain.setTargetAtTime(Math.max(0.012, 0.065 * (1 - collapse * 0.8)), now, 0.25);
+          });
+          const breath = 0.5 + 0.5 * Math.sin(t * 1.4);
+          this.droneGain.gain.setTargetAtTime(normGravity * (1 - collapse * 0.75) * (0.08 + breath * 0.06), now, 0.2);
+          const pressure = Math.max(0, 1 - individuality) * normGravity;
+          this.subGain.gain.setTargetAtTime(0.03 + pressure * 0.16, now, 0.2);
+          this.noiseGain.gain.setTargetAtTime(collapse * 0.07, now, 0.25);
+          this.filter.frequency.setTargetAtTime(420 + (1 - normGravity * 0.65) * 1800 + (1 - collapse) * 400, now, 0.25);
+        }
+
+        triggerShockwave() {
+          if (!this.ctx || !this.enabled) return;
+          const now = this.ctx.currentTime;
+          const boom = this.ctx.createOscillator();
+          const bg = this.ctx.createGain();
+          boom.type = 'sine';
+          boom.frequency.setValueAtTime(110, now);
+          boom.frequency.exponentialRampToValueAtTime(36, now + 1.8);
+          bg.gain.setValueAtTime(0.42, now);
+          bg.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          boom.connect(bg);
+          bg.connect(this.master);
+          boom.start(now);
+          boom.stop(now + 2.3);
+
+          [293.66, 369.99, 440.0, 554.37, 659.25, 880.0].forEach((freq, idx) => {
+            const st = now + idx * 0.075;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, st);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(0.11, st + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0008, st + 3.2);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(st);
+            osc.stop(st + 3.3);
+          });
+        }
+      }
+
+      const canvas = document.getElementById('scene');
+      const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+
+      const PARTICLE_COUNT = 3400;
+      const HUMAN_COUNT = 440;
+      const LATTICE_EDGES = 850;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      }
+
+      function createProgram(vs, fs) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        return p;
+      }
+
+      const pointProg = createProgram(
+        `
+        attribute vec3 aPos;
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aAlpha;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform float uDpr;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vColor = aColor;
+          vAlpha = aAlpha;
+          vec4 mv = uView * vec4(aPos, 1.0);
+          gl_PointSize = aSize * uDpr * (260.0 / max(1.0, -mv.z));
+          gl_Position = uProj * mv;
+        }
+        `,
+        `
+        precision mediump float;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float core = smoothstep(0.5, 0.04, d);
+          float hot = smoothstep(0.22, 0.0, d);
+          vec3 col = vColor + vec3(hot * 0.55);
+          gl_FragColor = vec4(col, core * core * vAlpha);
+        }
+        `
+      );
+
+      const lineProg = createProgram(
+        `
+        attribute vec3 aPos;
+        attribute vec3 aColor;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        varying vec3 vColor;
+        void main() {
+          vColor = aColor;
+          gl_Position = uProj * uView * vec4(aPos, 1.0);
+        }
+        `,
+        `
+        precision mediump float;
+        uniform float uOpacity;
+        varying vec3 vColor;
+        void main() {
+          gl_FragColor = vec4(vColor, uOpacity);
+        }
+        `
+      );
+
+      function makePerspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0
+        ]);
+      }
+
+      function makeLookAt(ex, ey, ez) {
+        let zx = ex, zy = ey, zz = ez;
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = zz, xy = 0, xz = -zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * ex + xy * ey + xz * ez),
+          -(yx * ex + yy * ey + yz * ez),
+          -(zx * ex + zy * ey + zz * ez),
+          1
+        ]);
+      }
+
+      const RING_VERTS = 96;
+      const TOTAL_POINTS = PARTICLE_COUNT + 1 + RING_VERTS;
+
+      const positions = new Float32Array(TOTAL_POINTS * 3);
+      const colors = new Float32Array(TOTAL_POINTS * 3);
+      const sizes = new Float32Array(TOTAL_POINTS);
+      const alphas = new Float32Array(TOTAL_POINTS);
+
+      const homePos = new Float32Array(PARTICLE_COUNT * 3);
+      const homeCol = new Float32Array(PARTICLE_COUNT * 3);
+      const latticePos = new Float32Array(PARTICLE_COUNT * 3);
+      const phase = new Float32Array(PARTICLE_COUNT);
+      const speed = new Float32Array(PARTICLE_COUNT);
+
+      const palette = [
+        [1.0, 0.48, 0.33],
+        [1.0, 0.82, 0.40],
+        [0.04, 0.84, 0.63],
+        [1.0, 0.30, 0.55],
+        [0.61, 0.36, 0.90],
+        [1.0, 0.62, 0.11]
+      ];
+
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const r = 7 + Math.pow(Math.random(), 0.72) * 24;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        homePos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        homePos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.72;
+        homePos[i * 3 + 2] = r * Math.cos(ph);
+
+        const y = 1 - (i / (PARTICLE_COUNT - 1)) * 2;
+        const rad = Math.sqrt(Math.max(0, 1 - y * y));
+        const a = goldenAngle * i;
+        const sr = 12.6 + (i % 3) * 1.4;
+        latticePos[i * 3] = Math.cos(a) * rad * sr;
+        latticePos[i * 3 + 1] = y * sr;
+        latticePos[i * 3 + 2] = Math.sin(a) * rad * sr;
+
+        const c = palette[i % palette.length];
+        homeCol[i * 3] = c[0];
+        homeCol[i * 3 + 1] = c[1];
+        homeCol[i * 3 + 2] = c[2];
+
+        phase[i] = Math.random() * Math.PI * 2;
+        speed[i] = 0.4 + Math.random() * 1.1;
+        sizes[i] = i < HUMAN_COUNT ? 2.5 + Math.random() * 1.7 : 1.3 + Math.random() * 1.1;
+        alphas[i] = 1.0;
+      }
+
+      const PLAYER_IDX = PARTICLE_COUNT;
+      sizes[PLAYER_IDX] = 8.5;
+      alphas[PLAYER_IDX] = 0.0;
+
+      for (let k = 0; k < RING_VERTS; k++) {
+        sizes[PARTICLE_COUNT + 1 + k] = 3.2;
+        alphas[PARTICLE_COUNT + 1 + k] = 0.0;
+      }
+
+      const edgePairs = new Uint16Array(LATTICE_EDGES * 2);
+      for (let e = 0; e < LATTICE_EDGES; e++) {
+        const a = HUMAN_COUNT + ((e * 3) % (PARTICLE_COUNT - HUMAN_COUNT - 30));
+        const b = Math.min(PARTICLE_COUNT - 1, a + 1 + (e % 21));
+        edgePairs[e * 2] = a;
+        edgePairs[e * 2 + 1] = b;
+      }
+      const linePos = new Float32Array(LATTICE_EDGES * 2 * 3);
+      const lineCol = new Float32Array(LATTICE_EDGES * 2 * 3);
+
+      const posBuf = gl.createBuffer();
+      const colBuf = gl.createBuffer();
+      const sizeBuf = gl.createBuffer();
+      const alphaBuf = gl.createBuffer();
+      const linePosBuf = gl.createBuffer();
+      const lineColBuf = gl.createBuffer();
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.clearColor(0.012, 0.02, 0.04, 1.0);
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let currentActIdx = 0;
+      let smoothAgent = 0.25;
+      let smoothGravity = 0.1;
+      let smoothCollapse = 0.0;
+      let smoothCamZ = 46;
+      let camX = 0, camY = 0;
+
+      let pointerX = 0, pointerY = 0;
+      let playerX = 8, playerY = 2;
+      let lastMoveTime = performance.now();
+      let individuality = 1.0;
+
+      let shockRadius = 0;
+      let shockEnergy = 0;
+      let shockOX = 0, shockOY = 0;
+
+      window.addEventListener('pointermove', (e) => {
+        pointerX = (e.clientX / width) * 2 - 1;
+        pointerY = -(e.clientY / height) * 2 + 1;
+        lastMoveTime = performance.now();
+        if (currentActIdx === 2) {
+          individuality = Math.min(1.0, individuality + 0.038);
+        }
+      });
+
+      const narrativeStage = document.querySelector('.narrative-stage');
+      const kickerEl = document.getElementById('act-kicker');
+      const titleEl = document.getElementById('act-title');
+      const bodyEl = document.getElementById('act-body');
+      const mAgents = document.getElementById('m-agents');
+      const mEntropy = document.getElementById('m-entropy');
+      const mGravity = document.getElementById('m-gravity');
+      const resistanceHud = document.getElementById('resistance-hud');
+      const resistanceVal = document.getElementById('resistance-val');
+      const resistanceFill = document.getElementById('resistance-fill');
+      const injectForm = document.getElementById('inject-form');
+      const injectInput = document.getElementById('inject-input');
+      const echoBanner = document.getElementById('echo-banner');
+      const btnAudio = document.getElementById('btn-audio');
+      const btnAuto = document.getElementById('btn-auto');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const chapterBtns = Array.from(document.querySelectorAll('.chapter-btn'));
+
+      const audio = new Soundscape();
+      let autoplay = false;
+      let autoplayTimer = null;
+
+      function goToAct(idx) {
+        currentActIdx = (idx + ACTS.length) % ACTS.length;
+        const act = ACTS[currentActIdx];
+        if (act.id === 2) {
+          individuality = 1.0;
+          lastMoveTime = performance.now();
+        }
+        if (act.id !== 4) shockEnergy *= 0.25;
+
+        narrativeStage.classList.add('transitioning');
+        setTimeout(() => {
+          kickerEl.textContent = act.kicker;
+          kickerEl.style.color = act.accentColor;
+          titleEl.textContent = act.title;
+          bodyEl.textContent = act.body;
+          resistanceHud.classList.toggle('hidden', act.id !== 2);
+          injectForm.classList.toggle('hidden', act.id !== 4);
+          if (act.id !== 4) echoBanner.classList.add('hidden');
+          narrativeStage.classList.remove('transitioning');
+        }, 200);
+
+        chapterBtns.forEach((b, i) => b.classList.toggle('active', i === currentActIdx));
+        btnNext.textContent = currentActIdx === ACTS.length - 1 ? 'REPLAY ↺' : 'NEXT →';
+      }
+
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.classList.remove('active');
+        btnAuto.textContent = 'AUTOPLAY';
+        if (autoplayTimer) { clearInterval(autoplayTimer); autoplayTimer = null; }
+      }
+
+      chapterBtns.forEach((b) => b.addEventListener('click', () => { stopAutoplay(); goToAct(Number(b.dataset.act)); }));
+      btnPrev.addEventListener('click', () => { stopAutoplay(); goToAct(currentActIdx - 1); });
+      btnNext.addEventListener('click', () => { stopAutoplay(); goToAct(currentActIdx + 1); });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === injectInput) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stopAutoplay(); goToAct(currentActIdx + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAutoplay(); goToAct(currentActIdx - 1); }
+      });
+
+      btnAudio.addEventListener('click', () => {
+        const on = audio.toggle();
+        btnAudio.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
+        btnAudio.classList.toggle('active', on);
+      });
+
+      btnAuto.addEventListener('click', () => {
+        if (autoplay) { stopAutoplay(); return; }
+        autoplay = true;
+        btnAuto.classList.add('active');
+        btnAuto.textContent = 'PLAYING...';
+        autoplayTimer = setInterval(() => {
+          if (currentActIdx < ACTS.length - 1) goToAct(currentActIdx + 1);
+          else stopAutoplay();
+        }, 9000);
+      });
+
+      function fireAnomaly(text) {
+        shockRadius = 0.6;
+        shockEnergy = 1.0;
+        shockOX = currentActIdx === 4 ? playerX : 0;
+        shockOY = currentActIdx === 4 ? playerY : 0;
+        audio.triggerShockwave();
+        const clean = (text || '').trim();
+        echoBanner.textContent = clean
+          ? `“${clean}” — entropy restored. The Norm fractured.`
+          : 'A single un-average spark shattered the consensus.';
+        echoBanner.classList.remove('hidden');
+      }
+
+      injectForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        fireAnomaly(injectInput.value);
+        injectInput.value = '';
+      });
+
+      canvas.addEventListener('click', () => {
+        if (currentActIdx === 4) fireAnomaly(injectInput.value || 'Refuse to be averaged.');
+      });
+
+      let lastTs = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const t = now / 1000;
+        const act = ACTS[currentActIdx];
+
+        if (shockEnergy > 0.001) {
+          shockRadius += dt * 34;
+          shockEnergy = Math.max(0, shockEnergy - dt * 0.065);
+        }
+
+        const effCollapse = Math.max(0, act.collapseLevel - shockEnergy * 1.15);
+        const effGravity = Math.max(0.06, act.normGravity - shockEnergy * 0.78);
+
+        smoothAgent += (act.agentRatio - smoothAgent) * dt * 1.8;
+        smoothGravity += (effGravity - smoothGravity) * dt * 1.8;
+        smoothCollapse += (effCollapse - smoothCollapse) * dt * 1.8;
+        smoothCamZ += (act.cameraZ - smoothCamZ) * dt * 1.6;
+
+        camX += (Math.sin(t * 0.14) * 4.8 + pointerX * 3.0 - camX) * dt * 2.2;
+        camY += (Math.cos(t * 0.11) * 2.6 + pointerY * 2.2 - camY) * dt * 2.2;
+
+        const targetWX = pointerX * (smoothCamZ * 0.52) * (width / height);
+        const targetWY = pointerY * (smoothCamZ * 0.52);
+        const showPlayer = currentActIdx === 2 || currentActIdx === 4;
+        if (showPlayer) {
+          const idle = (now - lastMoveTime) / 1000;
+          if (currentActIdx === 2 && idle > 0.25) {
+            individuality = Math.max(0.05, individuality - dt * 0.23);
+          } else if (currentActIdx === 4) {
+            individuality = Math.min(1, 0.78 + shockEnergy * 0.22);
+          }
+          const pullX = currentActIdx === 2 ? targetWX * individuality : targetWX;
+          const pullY = currentActIdx === 2 ? targetWY * individuality : targetWY;
+          playerX += (pullX - playerX) * dt * 5.0;
+          playerY += (pullY - playerY) * dt * 5.0;
+
+          positions[PLAYER_IDX * 3] = playerX;
+          positions[PLAYER_IDX * 3 + 1] = playerY;
+          positions[PLAYER_IDX * 3 + 2] = 2.0;
+          colors[PLAYER_IDX * 3] = 1.0 * individuality + 0.85 * (1 - individuality);
+          colors[PLAYER_IDX * 3 + 1] = 0.78 * individuality + 0.94 * (1 - individuality);
+          colors[PLAYER_IDX * 3 + 2] = 0.38 * individuality + 1.0 * (1 - individuality);
+          alphas[PLAYER_IDX] = 1.0;
+        } else {
+          alphas[PLAYER_IDX] = 0.0;
+        }
+
+        const ringAlpha = shockEnergy > 0.02 && shockRadius < 62 ? Math.max(0, (1 - shockRadius / 62) * 0.9) : 0;
+        for (let k = 0; k < RING_VERTS; k++) {
+          const idx = PARTICLE_COUNT + 1 + k;
+          const ang = (k / RING_VERTS) * Math.PI * 2;
+          positions[idx * 3] = shockOX + Math.cos(ang) * shockRadius;
+          positions[idx * 3 + 1] = shockOY + Math.sin(ang) * shockRadius;
+          positions[idx * 3 + 2] = 1.0;
+          colors[idx * 3] = 1.0;
+          colors[idx * 3 + 1] = 0.76;
+          colors[idx * 3 + 2] = 0.36;
+          alphas[idx] = ringAlpha;
+        }
+
+        const breath = 1.0 + Math.sin(t * 1.4) * 0.055;
+        const rotCos = Math.cos(t * 0.14);
+        const rotSin = Math.sin(t * 0.14);
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const i3 = i * 3;
+          const isHuman = i < HUMAN_COUNT;
+          const ph = phase[i];
+          const sp = speed[i];
+
+          const ox = homePos[i3] + Math.sin(t * sp * 0.7 + ph) * 2.4;
+          const oy = homePos[i3 + 1] + Math.cos(t * sp * 0.6 + ph * 1.3) * 2.4;
+          const oz = homePos[i3 + 2] + Math.sin(t * sp * 0.5 + ph * 0.7) * 2.4;
+
+          const lxR = latticePos[i3] * breath;
+          const lyR = latticePos[i3 + 1] * breath;
+          const lzR = latticePos[i3 + 2] * breath;
+          const lx = lxR * rotCos - lzR * rotSin;
+          const ly = lyR;
+          const lz = lxR * rotSin + lzR * rotCos;
+
+          const jit = smoothCollapse * 0.55;
+          const jx = jit > 0.01 ? Math.sin(t * 43 + i) * jit : 0;
+          const jy = jit > 0.01 ? Math.cos(t * 39 + i * 1.7) * jit : 0;
+
+          const pull = isHuman ? Math.pow(smoothGravity, 1.45) * 0.88 : Math.min(1, 0.25 + smoothGravity * 0.75);
+          let px = ox * (1 - pull) + lx * pull + jx;
+          let py = oy * (1 - pull) + ly * pull + jy;
+          let pz = oz * (1 - pull) + lz * pull;
+
+          let waveHit = 0;
+          if (shockEnergy > 0.02) {
+            const dx = px - shockOX, dy = py - shockOY, dz = pz;
+            const dist = Math.hypot(dx, dy, dz) + 0.001;
+            if (dist < shockRadius) {
+              waveHit = shockEnergy;
+              const crest = Math.exp(-Math.pow((shockRadius - dist) * 0.24, 2));
+              const push = crest * 4.5 * shockEnergy;
+              px += (dx / dist) * push;
+              py += (dy / dist) * push;
+              pz += (dz / dist) * push;
+            }
+          }
+
+          positions[i3] = px;
+          positions[i3 + 1] = py;
+          positions[i3 + 2] = pz;
+
+          const cMix = isHuman ? Math.max(0, pull * 0.85 - waveHit) : Math.max(0, 1 - waveHit * 0.95);
+          let cr = homeCol[i3] * (1 - cMix) + 0.72 * cMix;
+          let cg = homeCol[i3 + 1] * (1 - cMix) + 0.90 * cMix;
+          let cb = homeCol[i3 + 2] * (1 - cMix) + 1.0 * cMix;
+
+          const dMix = Math.max(0, smoothCollapse * 0.88 - waveHit);
+          colors[i3] = cr * (1 - dMix) + 0.32 * dMix;
+          colors[i3 + 1] = cg * (1 - dMix) + 0.35 * dMix;
+          colors[i3 + 2] = cb * (1 - dMix) + 0.40 * dMix;
+
+          if (isHuman) {
+            alphas[i] = 0.95 - smoothCollapse * 0.45 + waveHit * 0.4;
+          } else {
+            const normIdx = (i - HUMAN_COUNT) / (PARTICLE_COUNT - HUMAN_COUNT);
+            alphas[i] = normIdx < smoothAgent ? 0.62 - smoothCollapse * 0.3 + waveHit * 0.35 : 0.0;
+          }
+        }
+
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const proj = makePerspective((52 * Math.PI) / 180, width / height, 0.1, 250);
+        const view = makeLookAt(camX, camY, smoothCamZ);
+
+        const flicker = smoothCollapse > 0.4 ? (Math.sin(t * 37) > 0.35 ? 0.25 : 0.06) : 1.0;
+        const lineOpacity = Math.max(0, (smoothGravity - 0.12) * 0.28 * flicker + shockEnergy * 0.2);
+        if (lineOpacity > 0.01) {
+          for (let e = 0; e < LATTICE_EDGES; e++) {
+            const a = edgePairs[e * 2] * 3;
+            const b = edgePairs[e * 2 + 1] * 3;
+            const o = e * 6;
+            linePos[o] = positions[a]; linePos[o + 1] = positions[a + 1]; linePos[o + 2] = positions[a + 2];
+            linePos[o + 3] = positions[b]; linePos[o + 4] = positions[b + 1]; linePos[o + 5] = positions[b + 2];
+            lineCol[o] = colors[a]; lineCol[o + 1] = colors[a + 1]; lineCol[o + 2] = colors[a + 2];
+            lineCol[o + 3] = colors[b]; lineCol[o + 4] = colors[b + 1]; lineCol[o + 5] = colors[b + 2];
+          }
+          gl.useProgram(lineProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uProj'), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uView'), false, view);
+          gl.uniform1f(gl.getUniformLocation(lineProg, 'uOpacity'), lineOpacity);
+
+          const lpLoc = gl.getAttribLocation(lineProg, 'aPos');
+          gl.bindBuffer(gl.ARRAY_BUFFER, linePosBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, linePos, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(lpLoc);
+          gl.vertexAttribPointer(lpLoc, 3, gl.FLOAT, false, 0, 0);
+
+          const lcLoc = gl.getAttribLocation(lineProg, 'aColor');
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineColBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, lineCol, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(lcLoc);
+          gl.vertexAttribPointer(lcLoc, 3, gl.FLOAT, false, 0, 0);
+
+          gl.drawArrays(gl.LINES, 0, LATTICE_EDGES * 2);
+        }
+
+        gl.useProgram(pointProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uProj'), false, proj);
+        gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uView'), false, view);
+        gl.uniform1f(gl.getUniformLocation(pointProg, 'uDpr'), dpr);
+
+        const pLoc = gl.getAttribLocation(pointProg, 'aPos');
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(pLoc);
+        gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+
+        const cLoc = gl.getAttribLocation(pointProg, 'aColor');
+        gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, colors, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(cLoc);
+        gl.vertexAttribPointer(cLoc, 3, gl.FLOAT, false, 0, 0);
+
+        const sLoc = gl.getAttribLocation(pointProg, 'aSize');
+        gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuf);
+        gl.enableVertexAttribArray(sLoc);
+        gl.vertexAttribPointer(sLoc, 1, gl.FLOAT, false, 0, 0);
+
+        const aLoc = gl.getAttribLocation(pointProg, 'aAlpha');
+        gl.bindBuffer(gl.ARRAY_BUFFER, alphaBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, alphas, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(aLoc);
+        gl.vertexAttribPointer(aLoc, 1, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.POINTS, 0, TOTAL_POINTS);
+
+        const entropyPct = Math.round(Math.min(100, Math.max(1, (act.entropyTarget + shockEnergy * 0.85) * 100)));
+        mAgents.textContent = `${(smoothAgent * 100).toFixed(1)}%`;
+        mEntropy.textContent = `${entropyPct}%`;
+        mGravity.textContent = smoothGravity.toFixed(2);
+
+        if (currentActIdx === 2) {
+          const pct = Math.round(individuality * 100);
+          resistanceVal.textContent = `${pct}%`;
+          resistanceFill.style.width = `${pct}%`;
+          resistanceFill.style.background =
+            pct > 45
+              ? 'linear-gradient(90deg, #ff7b54, #ffd166)'
+              : 'linear-gradient(90deg, #9be7ff, #e6f6ff)';
+        }
+
+        audio.update(smoothGravity, act.collapseLevel, individuality, t);
+      }
+
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
